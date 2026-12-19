@@ -27,8 +27,8 @@ Este change no tiene código ni tests nuevos. En su lugar, cada afirmación se c
 
 ## 4. Final Checks
 
-- [ ] 4.1 Validar OpenSpec. Verificación: `openspec validate --all --strict` pasa
-- [ ] 4.2 Confirmar que no se ha tocado nada fuera de alcance. Verificación: `git diff --stat 8fa7afd -- kivora sql tests tasks.py data deliveries` y `git status --short -- kivora sql tests tasks.py data deliveries` salen vacíos
+- [x] 4.1 Validar OpenSpec. Verificación: `openspec validate --all --strict` pasa
+- [x] 4.2 Confirmar que no se ha tocado nada fuera de alcance. Verificación: `git diff --stat 8fa7afd -- kivora sql tests tasks.py data deliveries` y `git status --short -- kivora sql tests tasks.py data deliveries` salen vacíos
 
 ## Workflow Follow-up
 

@@ -3,7 +3,8 @@ schema: spec-driven
 context: |
   Language: es
   All artifacts must be written in es.
-  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Keep every "##" heading in every artifact in English, including custom sections and
+  task groups, and keep SHALL/MUST keywords in English.
 
   Proyecto: pipeline diario de ventas de Kivora (tienda online de moda). Cada día
   llega a data/inbox/<fecha>/ una carpeta con pedidos, clientes y pagos; el pipeline
@@ -30,10 +31,10 @@ context: |
 
 rules:
   proposal:
-    - Indicar el objetivo y una sección explícita de fuera de alcance.
+    - Indicar el objetivo y una sección "Out of Scope" explícita con lo que queda fuera de alcance.
     - La sección Impact enumera los módulos de kivora/, los SQL de sql/, los tests y la documentación afectados, y describe qué ocurre hoy con los datos nuevos antes de cualquier cambio de código.
   design:
-    - Incluir una sección "Aclaraciones" con una entrada por cada ambigüedad del ticket o de los datos con este formato - ambigüedad, opciones, decisión y motivo.
+    - Incluir una sección "Clarifications" (aclaraciones) con una entrada por cada ambigüedad del ticket o de los datos con este formato - ambigüedad, opciones, decisión y motivo.
     - Cada decisión de diseño se refleja después en un requisito o escenario de specs.
   specs:
     - Numerar los requisitos (R1, R2...) para poder trazarlos hasta los tests.

@@ -42,6 +42,7 @@ openspec validate --all --strict # valida las especificaciones
 - El pipeline se ejecutará con datos desconocidos del mismo formato: nada puede depender de los ID, fechas o importes de los datos de ejemplo.
 - Documentación en español; código Python y sus comentarios en inglés.
 - Añade los ficheros a cada commit por su nombre, nunca con `git add -A`.
+- Antes de crear un tag `phase-N`, añade a `docs/report.md` un apartado "Fase N" con las decisiones y las vueltas de la fase, y haz commit. Un hook bloquea el tag si falta.
 
 ## Cuándo está terminado un trabajo
 

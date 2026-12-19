@@ -22,8 +22,8 @@ Este change no tiene código ni tests nuevos. En su lugar, cada afirmación se c
 
 ## 3. Ticket Response
 
-- [ ] 3.1 Completar la sección **Respuesta** de `docs/tickets/KIV-100.md`: respuesta breve a las cuatro preguntas, enlace a `docs/analysis.md` y recomendación sobre los defectos (A6 de `design.md`). Verificación: `git diff` no muestra cambios en la petición original, y las cifras coinciden con `docs/analysis.md`
-- [ ] 3.2 Hacer commit del ticket citando la tarea 3.1. Verificación: `git show --stat HEAD` muestra solo el ticket y `tasks.md`
+- [x] 3.1 Completar la sección **Respuesta** de `docs/tickets/KIV-100.md`: respuesta breve a las cuatro preguntas, enlace a `docs/analysis.md` y recomendación sobre los defectos (A6 de `design.md`). Verificación: `git diff` no muestra cambios en la petición original, y las cifras coinciden con `docs/analysis.md`
+- [x] 3.2 Hacer commit del ticket citando la tarea 3.1. Verificación: `git show --stat HEAD` muestra solo el ticket y `tasks.md`
 
 ## 4. Final Checks
 

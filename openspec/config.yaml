@@ -5,24 +5,51 @@ context: |
   All artifacts must be written in es.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Proyecto: pipeline diario de ventas de Kivora (tienda online de moda). Cada día
+  llega a data/inbox/<fecha>/ una carpeta con pedidos, clientes y pagos; el pipeline
+  (Python + SQLite) genera tablas de negocio en output/: hoy daily_sales y
+  top_customers. KIV-101 añade daily_customer_metrics.csv, rejected.csv y
+  quality_report.json.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  Restricciones que ningún artefacto puede contradecir:
+  - La interfaz de ejecución no cambia:
+    uv run python -m kivora --inbox data/inbox --reference data/reference --out output
+    (las tres opciones conservan su nombre y su valor por defecto).
+  - data/inbox/ y deliveries/ no se modifican nunca. Los problemas de los datos
+    (duplicados, nulos, formatos) se resuelven en el pipeline.
+  - El pipeline se ejecutará con datos desconocidos del mismo formato: nada puede
+    depender de valores, IDs o fechas concretas de los datos de ejemplo.
+  - Solo biblioteca estándar de Python (SQLite incluido), más tzdata y pytest.
+  - Fuentes de verdad: docs/sources.md, docs/data-contracts/ y docs/tickets/.
+    La documentación y los tests heredados pueden estar mal: cualquier afirmación
+    sobre el comportamiento actual se verifica con archivo y línea o con un comando
+    y su resultado.
+  - Las tareas se lanzan con uv run python tasks.py <setup|run|test|check|reset|deliver N>.
+  - Idioma: documentación y especificaciones en español; el código Python y sus
+    comentarios se mantienen en inglés.
+
+rules:
+  proposal:
+    - Indicar el objetivo y una sección explícita de fuera de alcance.
+    - La sección Impact enumera los módulos de kivora/, los SQL de sql/, los tests y la documentación afectados, y describe qué ocurre hoy con los datos nuevos antes de cualquier cambio de código.
+  design:
+    - Incluir una sección "Aclaraciones" con una entrada por cada ambigüedad del ticket o de los datos con este formato - ambigüedad, opciones, decisión y motivo.
+    - Cada decisión de diseño se refleja después en un requisito o escenario de specs.
+  specs:
+    - Numerar los requisitos (R1, R2...) para poder trazarlos hasta los tests.
+    - Los escenarios usan datos y cifras reales de data/inbox/ (pedido, cliente, día e importe concretos) y citan el fichero de origen.
+    - Describir también los casos límite - duplicados, nulos, devoluciones parciales, varias devoluciones por pedido y devoluciones sin pedido.
+  tasks:
+    - Cada tarea indica cómo se verifica (comando, test o escenario de aceptación).
+    - Las tareas de tests van antes que las de implementación que cubren; un test debe fallar con el código roto.
+    - No hay tareas que modifiquen data/inbox/, deliveries/ ni la interfaz de ejecución.
+
+operations:
+  apply:
+    guidance:
+      - Un commit por tarea o grupo de tareas, citando su número en el mensaje.
+      - Una tarea solo se marca como hecha cuando su verificación pasa; uv run python tasks.py test (y acceptance, cuando exista) en verde antes de dar el change por terminado.
+      - Si un test existente contradice el contrato, no adaptarlo en silencio; parar y consultar.
+  archive:
+    guidance:
+      - Antes de archivar, openspec validate --all --strict debe pasar y tasks.py test en verde.

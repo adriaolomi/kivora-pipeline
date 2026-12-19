@@ -133,3 +133,12 @@ El pipeline SHALL generar un `daily_sales.csv` idéntico en dos ejecuciones sobr
 #### Scenario: Dos ejecuciones seguidas
 - **WHEN** se ejecuta el pipeline dos veces sobre los días 2026-09-01 a 2026-09-03 de `data/inbox/`, con dos carpetas de salida distintas
 - **THEN** los dos ficheros `daily_sales.csv` son idénticos byte a byte
+
+### Requirement: R13 Formato de los importes
+El pipeline SHALL escribir `gross_amount` redondeado a dos decimales como máximo, sin completar con ceros los decimales que faltan.
+
+**Defecto conocido (visible):** incumple la definición de `gross_amount` del contrato, que exige dos decimales. Solo afecta al formato, no al valor. Causa: `sql/daily_sales.sql:10` redondea el número y `kivora/pipeline.py:23` lo exporta sin darle formato.
+
+#### Scenario: Importe acabado en cero
+- **WHEN** se procesa el pedido K-10013 del cliente C030 (PT), de 201.00 EUR (`data/inbox/2026-09-01/orders.csv`)
+- **THEN** la fila de 2026-09-01 y PT muestra `gross_amount` como `201.0`, en lugar de `201.00`

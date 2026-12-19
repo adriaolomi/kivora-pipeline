@@ -1,6 +1,6 @@
 # Análisis del pipeline de ventas
 
-Respuesta con evidencias a [KIV-100](tickets/KIV-100.md). Describe el comportamiento con los días 2026-09-01 a 2026-09-03 de `data/inbox/`, sin ningún cambio en el código. Los identificadores R1 a R12 son los requisitos de la spec `daily-sales` de OpenSpec.
+Respuesta con evidencias a [KIV-100](tickets/KIV-100.md). Describe el comportamiento con los días 2026-09-01 a 2026-09-03 de `data/inbox/`, sin ningún cambio en el código. Los identificadores R1 a R13 son los requisitos de la spec `daily-sales` de OpenSpec.
 
 **En resumen:** el pipeline se ejecuta sin errores y sus tests pasan, pero `daily_sales.csv` no cumple su contrato. Suma libras y dólares como si fueran euros, asigna 4 ventas a un día incorrecto y deja el país vacío en lugar de `UNKNOWN`. Además, hay cinco defectos que los datos actuales no activan, pero que aparecerán con pedidos modificados, clientes que cambian o pagos repetidos.
 
@@ -38,6 +38,7 @@ Todos los comandos se lanzan desde la raíz del repositorio. Los que usan `<<'EO
 | Suma de `gross_amount` | 7840.72 (mezcla de monedas) | 7905.15 EUR |
 | Ventas en un día incorrecto | 4 | 0 |
 | Filas con el país vacío | 3 | 0 |
+| Filas con `gross_amount` sin dos decimales | 1 | 0 |
 
 **R4. El día se calcula en UTC, no en `Europe/Madrid`** (`sql/staging.sql:14`). En septiembre Madrid va dos horas por delante, así que las ventas creadas a partir de las 22:00 UTC quedan en el día anterior:
 
@@ -69,7 +70,15 @@ La diferencia total es de solo 64.43 porque los errores se compensan: las libras
 | 2026-09-02 | K-10032 | 1 | 173.58 |
 | 2026-09-03 | K-10067 | 1 | 81.25 |
 
-**Formato de `gross_amount`.** El contrato pide dos decimales, pero el CSV escribe `201.0` en la fila de 2026-09-01 y PT: `ROUND` redondea el valor, no fija el formato. El valor es correcto, y la spec no lo recoge como defecto.
+**R13. `gross_amount` no siempre tiene dos decimales** (`sql/daily_sales.sql:10` y `kivora/pipeline.py:23`). `ROUND` redondea el valor, pero no fija el formato, y los ceros finales se pierden al exportar. El valor es correcto. Hoy afecta a una fila, la de K-10013 (201.00 EUR):
+
+```bash
+tail -n +2 output/daily_sales.csv | grep -vE '\.[0-9]{2}$'
+```
+
+```text
+2026-09-01,PT,1,201.0
+```
 
 ### 3.2 Consulta que lo demuestra
 
@@ -264,6 +273,7 @@ No tiene contrato, pero comparte staging y joins con `daily_sales`, y por tanto 
 | R9, varios pagos cobrados | Sí | `sql/top_customers.sql:10` |
 | R10, pedidos sin cliente | Al revés: los incluye, incluso con `customer_id` vacío | `sql/top_customers.sql:9-14` |
 | R11, moneda desconocida e importe vacío | Sí | `sql/top_customers.sql:8`, `sql/staging.sql:13` |
+| R13, formato de los importes | Sí, aunque hoy no afecta a ninguna fila | `sql/top_customers.sql:8`, `kivora/pipeline.py:23` |
 
 Por R10, las dos tablas pueden no cuadrar entre sí: una venta de un cliente inexistente aparece en `top_customers.csv` y no en `daily_sales.csv`.
 
@@ -301,6 +311,7 @@ La tabla se ha comprobado alterando el SQL en una copia temporal del repositorio
 | R10, pedidos sin cliente | Ninguno | Ídem |
 | R11, moneda desconocida e importe vacío | Ninguno | Ídem |
 | R12, salida determinista | Ninguno | Con `ORDER BY random()`, todo pasa |
+| R13, formato de los importes | Ninguno | Los datos actuales incluyen el caso y todo pasa: los tests y `check` leen el importe con `float()` |
 
 Para repetir una alteración, por ejemplo la de R4:
 
@@ -313,7 +324,7 @@ uv run python -m pytest -q --rootdir "$tmp" -c "$tmp/pyproject.toml" "$tmp/tests
 
 ### 5.3 Qué falta
 
-- Un test por cada defecto, de R4 a R11, con cifras esperadas calculadas a mano y no con la misma lógica que el SQL.
+- Un test por cada defecto, de R4 a R11 y R13, con cifras esperadas calculadas a mano y no con la misma lógica que el SQL.
 - Pedidos cancelados, orden y grano de la salida, y dos ejecuciones idénticas.
 - Cualquier comprobación del contenido de `top_customers`: con `LIMIT 1` en lugar de `LIMIT 10`, los 4 tests y `check` siguen pasando.
 
@@ -338,6 +349,7 @@ Afirmaciones que no se sostienen:
 | `README.md`, línea 19 | `top_customers` son los diez que más han comprado | Consulta de 3.2 | Ordena mezclando monedas: C016 va por delante de C025 |
 | `docs/sources.md`, líneas 4-5 | Cada carpeta trae registros nuevos o modificados | `grep -n K-10060 data/inbox/*/orders.csv` | El mismo registro, sin cambios, en 2026-09-02 y 2026-09-03 |
 | Contrato, líneas 15, 16, 18 y 39-40 | Día de Madrid, `UNKNOWN`, importes en EUR y suma en EUR | Consulta de 3.2 | No se cumple (R4, R5 y R6) |
+| Contrato, línea 18 | Dos decimales | `grep PT output/daily_sales.csv` | `201.0` (R13) |
 | Contrato, líneas 22, 27 y 34-35 | Última versión, cada venta una sola vez, informar de monedas desconocidas | Script de 3.3 | No se cumple (R7, R8, R9 y R11) |
 
 El `CLAUDE.md` heredado es el del commit `8fa7afd`: `git show 8fa7afd:CLAUDE.md`. Su línea 14, que la salida se escribe en `output/`, es correcta.

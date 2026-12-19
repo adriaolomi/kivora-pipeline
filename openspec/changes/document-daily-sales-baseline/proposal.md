@@ -50,5 +50,6 @@ Ninguna.
 | Suma de `gross_amount` | 7840.72 (mezcla EUR, GBP y USD) | 7905.15 EUR |
 | Ventas asignadas a un día incorrecto | 4 | 0 |
 | Filas con país vacío en lugar de `UNKNOWN` | 3 | 0 |
+| Filas con `gross_amount` sin dos decimales | 1 | 0 |
 
 **Dependencias e interfaz de ejecución:** sin cambios.

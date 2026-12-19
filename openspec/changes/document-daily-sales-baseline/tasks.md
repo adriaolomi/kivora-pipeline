@@ -16,9 +16,9 @@ Este change no tiene código ni tests nuevos. En su lugar, cada afirmación se c
 
 ## 2. Project Instructions
 
-- [ ] 2.1 Reescribir `CLAUDE.md`: qué es el proyecto, cómo se ejecuta y se prueba, qué no se puede tocar, cuándo un trabajo está terminado, y enlaces a `docs/analysis.md` y a la spec. Verificación: todos los comandos que cita se han ejecutado con código 0, salvo `deliver` y `reset`, que solo se contrastan con `tasks.py`, y todas las rutas existen o se crean al archivar este change
-- [ ] 2.2 Crear `AGENTS.md` breve que remita a `CLAUDE.md`. Verificación: el enlace funciona y no repite comandos ni reglas
-- [ ] 2.3 Hacer commit de `CLAUDE.md` y `AGENTS.md` citando las tareas 2.1 y 2.2. Verificación: `git show --stat HEAD` muestra solo esos ficheros y `tasks.md`
+- [x] 2.1 Reescribir `CLAUDE.md`: qué es el proyecto, cómo se ejecuta y se prueba, qué no se puede tocar, cuándo un trabajo está terminado, y enlaces a `docs/analysis.md` y a la spec. Verificación: todos los comandos que cita se han ejecutado con código 0, salvo `deliver` y `reset`, que solo se contrastan con `tasks.py`, y todas las rutas existen o se crean al archivar este change
+- [x] 2.2 Crear `AGENTS.md` breve que remita a `CLAUDE.md`. Verificación: el enlace funciona y no repite comandos ni reglas
+- [x] 2.3 Hacer commit de `CLAUDE.md` y `AGENTS.md` citando las tareas 2.1 y 2.2. Verificación: `git show --stat HEAD` muestra solo esos ficheros y `tasks.md`
 
 ## 3. Ticket Response
 
